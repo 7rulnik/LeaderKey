@@ -40,6 +40,16 @@ class MainWindow: PanelWindow, NSWindowDelegate {
   }
 
   func windowDidResignKey(_ notification: Notification) {
+    // Hold-to-repeat: the action may have activated or raised another window.
+    // While the leader is still held, take key back so repeated presses reach us.
+    if controller.keepPanelWhileLeaderHeld {
+      DispatchQueue.main.async {
+        if self.controller.keepPanelWhileLeaderHeld && self.isVisible {
+          self.makeKeyAndOrderFront(nil)
+        }
+      }
+      return
+    }
     controller.hide()
   }
 

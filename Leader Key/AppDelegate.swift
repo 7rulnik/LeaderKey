@@ -114,7 +114,12 @@ class AppDelegate: NSObject, NSApplicationDelegate,
     KeyboardShortcuts.removeAllHandlers()
 
     KeyboardShortcuts.onKeyDown(for: .activate) {
+      self.controller.leaderHeld = true
       self.activate()
+    }
+
+    KeyboardShortcuts.onKeyUp(for: .activate) {
+      self.controller.leaderReleased()
     }
 
     for groupKey in Defaults[.groupShortcuts] {

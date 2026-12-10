@@ -23,6 +23,20 @@ class Controller {
   var cheatsheetWindow: NSWindow!
   private var cheatsheetTimer: Timer?
 
+  // Hold-to-repeat: while the activation shortcut is held, actions run without
+  // hiding the panel, so the same key can be pressed again (e.g. to cycle windows).
+  // Driven by the shortcut's key down/up in AppDelegate.registerGlobalShortcuts().
+  var leaderHeld = false
+  private var ranWhileLeaderHeld = false
+  var keepPanelWhileLeaderHeld: Bool { leaderHeld && ranWhileLeaderHeld }
+
+  func leaderReleased() {
+    leaderHeld = false
+    guard ranWhileLeaderHeld else { return }
+    ranWhileLeaderHeld = false
+    if window.isVisible { hide() }
+  }
+
   private var cancellables = Set<AnyCancellable>()
 
   init(userState: UserState, userConfig: UserConfig) {
@@ -161,6 +175,10 @@ class Controller {
     case .action(let action):
       if execute {
         if let mods = modifiers, isInStickyMode(mods) {
+          runAction(action)
+        } else if leaderHeld {
+          ranWhileLeaderHeld = true
+          cheatsheetTimer?.invalidate()
           runAction(action)
         } else {
           hide {
