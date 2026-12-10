@@ -25,9 +25,8 @@ enum Mini {
     }
 
     override func hide(after: (() -> Void)? = nil) {
-      fadeOut {
-        super.hide(after: after)
-      }
+      // Close right away: the action runs in `after`, so a fade-out delays every action.
+      super.hide(after: after)
     }
 
     override func notFound() {
